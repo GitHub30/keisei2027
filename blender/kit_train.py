@@ -13,9 +13,9 @@ def mats():
     # 削りたての踏面・フランジ: 細い旋盤目
     m = NT("tread"); a = m.attr("arc"); v = m.coord()
     g = m.math("SINE", m.math("MULTIPLY", a, 2 * math.pi / 0.0011)); g = m.math("MULTIPLY_ADD", g, .5)
-    n1 = m.noise(v, 30, 4); st = m.ramp(m.noise(v, 9, 5, .6), .45, .7)
-    c = m.mix(st, (.62, .60, .57), (.40, .375, .34))
-    m.set(Base_Color=c, Metallic=1.0, Roughness=m.ramp(n1, .3, .7, .20, .34), Normal=m.bump(g, .35, .00010)); M["tread"] = m.mat
+    cv = m.n("ShaderNodeCombineXYZ"); m.l(a, cv.inputs[0]); ring = m.ramp(m.noise(cv.outputs[0], 260, 4, .7), .34, .66)   # 円周方向の筋 (断面の位置だけで決まるムラ)
+    dirt = m.ramp(m.noise(v, 13, 6, .62), .50, .82); c = m.mix(ring, (.64, .625, .60), (.50, .485, .46)); c = m.mix(m.math("MULTIPLY", dirt, .45), c, (.36, .33, .30))
+    m.set(Base_Color=c, Metallic=1.0, Roughness=m.math("ADD", m.ramp(ring, 0, 1, .19, .27), m.math("MULTIPLY", dirt, .07)), Normal=m.bump(g, .42, .00012)); M["tread"] = m.mat
     # 使い込んだ踏面 (1・2両目用)
     m = NT("tread_used"); v = m.coord(); st = m.ramp(m.noise(v, 14, 5, .6), .4, .7)
     m.set(Base_Color=m.mix(st, (.50, .48, .45), (.27, .24, .21)), Metallic=1.0, Roughness=m.ramp(m.noise(v, 40, 3), .3, .7, .22, .42)); M["tread_used"] = m.mat

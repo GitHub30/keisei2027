@@ -97,16 +97,16 @@ def h1(img, t, i, T):
 
 
 def h2(img, t, i, T):
-    lift = ev("h2", "lift", i); post = ev("h2", "post", i); a = 1 - smooth((t - .75) / .25)
+    lift = max((ev("h2", "lift") or [0])[:i + 1] or [0]); a = 1 - smooth((t - .75) / .25)
     if a > 0: hook(img, t, a); train(img, t, 566, {0: 1, 1: 1, 2: 2}, a)
     tc = SY["h2_end"] + .25; m = smooth((t - .9) / .25)
     if m > 0:                                             # 浮きのメーター
         x, y0, y1 = 92, 1180, 420; yy = lambda v: y0 + (y1 - y0) * v / 32; put(img, rrect(210, 960, 24, INK, .70), 28, 800, m, 1, "l"); put(img, rrect(34, y0 - y1, 12, (60, 64, 72), .95), x, (y0 + y1) / 2, m)
-        v = max(0, min(lift, 30)); hgt = int(max(6, y0 - yy(v))); put(img, rrect(34, hgt, 10, RED if v > 20 else YEL, 1.0), x, y0 - hgt / 2, m)
+        v = max(0, min(lift, 30)) if t < tc else 0; hgt = int(max(6, y0 - yy(v))); put(img, rrect(34, hgt, 10, RED if v > 20 else YEL, 1.0), x, y0 - hgt / 2, m)
         for q in (0, 10, 20): put(img, text(str(q), 38, "num", DIM), x + 34, yy(q), m, 1, "l")
         if m > .9: line(img, (x - 34, yy(28)), (x + 128, yy(28)), (255, 255, 255), 5)
         put(img, text("28", 46, "num", WHITE), x + 34, yy(28) - 30, m, 1, "l"); put(img, text("フランジ\nの高さ", 28, "noto", WHITE, lh=1.12), x + 40, yy(28) + 38, m, 1, "c")
-        put(img, text("車輪の浮き", 34, "noto", WHITE), 133, 352, m); put(img, text(f"{max(0, lift) if not post else 0:.0f}mm" if t < tc else "落下", 62, "num" if t < tc else "zen", RED if (v > 20 or t >= tc) else YEL), 133, 1236, m)
+        put(img, text("車輪の浮き", 34, "noto", WHITE), 133, 352, m); put(img, text(f"{max(0, lift):.0f}mm" if t < tc else "落下", 62, "num" if t < tc else "zen", RED if (v > 20 or t >= tc) else YEL), 133, 1236, m)
     stamp(img, t - tc, "脱線", 690, 560, 250)
 
 
@@ -129,17 +129,17 @@ def scar(img, t, i, T):
     chip(img, t, "", "手がかり"); tip = pts("scar", "tip", i)[0]; mk = pts("scar", "mark", i)[0]; D = pts("scar", "dim", i); a, s = pop(t - SY["scar_mark"])
     if a > 0: label(img, "車輪が乗り上げた跡", mk, (690, mk[1] - 250), 50, a, YEL, s, lc=YEL)
     a, s = pop(t - SY["scar_dim"] + 1.0)
-    if a > 0 and tip[1] < 1330: label(img, "ポイント(分岐器)の先端", tip, (352, min(tip[1] + 30, 1240) - 210), 40, a, WHITE, s)
+    if a > 0 and tip[1] < 1330: label(img, "ポイント(分岐器)", tip, (860, tip[1] - 96), 40, a, WHITE, s)
     b = smooth((t - SY["scar_dim"]) / .5)
-    if b > 0: n = max(2, int(2 + b * (len(D) - 2) + .5)); poly(img, D[:n], RED, 9); dot(img, D[0], 13, RED); dot(img, D[n - 1], 13, RED); m = D[len(D) // 2]; put(img, text("約1m", 104, "num", RED, 10, (255, 255, 255), 5), min(m[0] - 175, 700), m[1] + 10, b)
-    note(img, "跡の位置は報道(時事通信・TBSほか)より。形は計算をもとにした推定")
+    if b > 0: n = max(2, int(2 + b * (len(D) - 2) + .5)); poly(img, D[:n], RED, 9); dot(img, D[0], 13, RED); dot(img, D[n - 1], 13, RED); m = D[len(D) // 2]; x = min(m[0] - 170, 700); put(img, text("1m", 128, "num", RED, 11, (255, 255, 255), 5), x + 22, m[1] + 8, b); put(img, text("約", 64, "zen", RED, 9, (255, 255, 255), 5), x - 78, m[1] + 24, b)
+    note(img, "押上駅から約171mの地点(時事通信・TBSほかの報道)\nポイントの先端から1mと仮定。跡の形は計算をもとにした推定", 1520)
 
 
 def flange(img, t, i, T):
     chip(img, t, "", "車輪を止めるもの"); p = pts("flange", "h", i); f = pts("flange", "fl", i)[0]; r = pts("flange", "rail", i)[0]; a = smooth((t - .15) / .25)
-    if a > 0: label(img, "レール", r, (max(170, r[0] - 130), r[1] - 190), 46, a, WHITE)
+    if a > 0: label(img, "レール", r, (max(150, r[0] - 90), r[1] - 170), 46, a, WHITE)
     b = smooth((t - SY["flange_h"]) / .3)
-    if b > 0: x = 150; [line(img, (k[0], k[1]), (k[0] + x * b, k[1]), YEL, 4) for k in p]; dim(img, (p[0][0] + x * b, p[0][1]), (p[1][0] + x * b, p[1][1]), YEL, 8, 18); put(img, text("28mm", 96, "num", YEL, 9, (0, 0, 0), 5), min(p[0][0] + x + 150, 850), (p[0][1] + p[1][1]) / 2 - 4, b)
+    if b > 0: x = 96; [line(img, (k[0], k[1]), (k[0] + x * b, k[1]), YEL, 4) for k in p]; dim(img, (p[0][0] + x * b, p[0][1]), (p[1][0] + x * b, p[1][1]), YEL, 8, 18); put(img, text("28mm", 96, "num", YEL, 9, (0, 0, 0), 5), min(p[0][0] + x + 158, 925), (p[0][1] + p[1][1]) / 2 - 4, b)
     a, s = pop(t - SY["flange"])
     if a > 0: label(img, "フランジ", f, (760, f[1] - 330), 74, a, YEL, s, lc=YEL, fn="zen")
 
@@ -158,7 +158,7 @@ def gauge(img, t, i, T):
 
 def lathe(img, t, i, T):
     chip(img, t, "2", "削りたての車輪"); a, s = pop(t - 1.35); put(img, rrect(700, 112, 20, INK, .84), 190, 392, a, 1, "l"); put(img, text("事故の{前日}に車輪を削った", 52, "zen"), 540, 392, a, s)
-    b = smooth((t - 2.3) / .3); put(img, rrect(760, 124, 18, INK, .78), 160, 520, b, 1, "l"); put(img, text("京急は「規定通りの作業」と説明\n音や振動を防ぐ、ふだんの整備", 36, "noto", (228, 231, 235), lh=1.36), 540, 520, b)
+    b = smooth((t - 2.3) / .3); put(img, rrect(760, 124, 18, INK, .78), 160, 520, b, 1, "l"); put(img, text("京急は「規定通りの作業」と説明\n音や振動を防ぐための定期作業", 36, "noto", (228, 231, 235), lh=1.36), 540, 520, b)
     note(img, "3・4両目の車輪を12月22日に削正(報道より) / 機械の形はイメージ")
 
 
@@ -172,7 +172,7 @@ def fresh(img, t, i, T):
 
 def y2008(img, t, i, T):
     chip(img, t, "", "過去の例"); a, s = pop(t - .15); put(img, rrect(860, 190, 22, INK, .84), 110, 420, a, 1, "l"); put(img, text("2008年 JR尾久駅の構内", 58, "zen"), 540, 382, a); b, s2 = pop(t - 1.35); put(img, text("車輪を削って {3日後}に脱線", 58, "zen"), 540, 460, b, s2)
-    note(img, "出典: 運輸安全委員会 鉄道事故調査報告書 RA2008-2-I / 映像は再現イメージ\n報告書は、削った直後の摩擦の増加が「関与した可能性」を指摘")
+    note(img, "出典: 運輸安全委員会 鉄道事故調査報告書 RA2008-2-I / 映像はイメージ\n報告書は、重さの減少と摩擦の増加が「関与した可能性」を指摘", 1520)
 
 
 def grid(img, t, red=-1.0, a=1.0, x0=196, y0=536, s=47):
@@ -204,33 +204,32 @@ def split(img, t, i, T):
     def panel(y, shot, k, head, sub, ok_t, tt):
         img[y + HB:y + HB + PH] = frame(shot, k, W, PH); v = ev(shot, "lift", k); a = smooth(tt / .2); cv2.rectangle(img, (0, y), (W, y + HB - 1), (26, 28, 34), -1); put(img, rrect(12, HB, 2, YEL), 0, y + HB / 2, a, 1, "l"); put(img, text(head, 60, "zen", align="l"), 30, y + HB / 2 - 2, a, 1, "l"); put(img, text(sub, 36, "noto", (222, 226, 232)), 1050, y + HB / 2, a, 1, "r")
         z = y + HB; put(img, text("車輪の浮き", 36, "noto", (222, 226, 232), 5, (0, 0, 0), 3), 1044, z + 46, a, 1, "r"); put(img, text(f"{max(0, v):.1f}mm", 104, "num", YEL if v > .5 else WHITE, 8, (0, 0, 0), 4), 1048, z + 130, a, 1, "r"); al, s = pop(ok_t)
-        if al > 0: S = text("脱線しない" if shot == "cutA" else "戻った", 56, "zen", WHITE, 0); w = S.shape[1] + 96; put(img, rrect(w, 84, 42, (18, 120, 62), .96), 1046 - w / 2, z + 262, al, s); tick(img, 1046 - w + 46, z + 262, 26, al); put(img, S, 1046 - w / 2 + 32, z + 260, al, s)
-    panel(196, "cutA", i, "{幅だけ}広げた", "検査値の上限 +9.5mm", t - SY["cutA_ok"] - .1, t); y2 = 196 + HB + PH + 10
+        if al > 0: S = text("脱線しない" if shot == "cutA" else "戻った", 48, "zen", WHITE, 0); w = S.shape[1] + 84; put(img, rrect(w, 78, 39, (18, 120, 62), .96), 1048 - w / 2, z + 262, al, s); tick(img, 1048 - w + 40, z + 262, 23, al); put(img, S, 1048 - w / 2 + 28, z + 260, al, s)
+    panel(196, "cutA", i, "{幅だけ}広げた", "報道の最大値 +9.5mm", t - SY["cutA_ok"] - .1, t); y2 = 196 + HB + PH + 10
     if tb >= 0: panel(y2, "cutB", ib, "{摩擦だけ}上げた", "摩擦係数 0.3 → 0.6", t - SY["cutB_ret"] - .1, tb)
-    else: put(img, text("次は、摩擦だけ", 54, "zen", (110, 115, 124)), 540, y2 + 260, 1)
+    else: panel(y2, "cutB", 0, "{摩擦だけ}上げた", "摩擦係数 0.3 → 0.6", -1, 1); img[y2:y2 + HB + PH] = (img[y2:y2 + HB + PH] * (.30 + .70 * smooth((tb + .15) / .15))).astype(np.uint8)
     note(img, "断面を正面から見たところ。オレンジ=車輪 青=レール / 動きは計算値そのまま")
 
 
 def load(img, t, i, T):
-    chip(img, t, "3", "脱線した6通りの共通点"); a, s = pop(t - SY["load_mu"]); wL, wR = pts("load", "wL", i), pts("load", "wR", i); R = pts("load", "R", i)[0]; tw = t - SY["load_w"]; th = t - SY["load_half"]
-    k = [("A", "高い摩擦", "摩擦係数 0.6以上", t - SY["load_mu"]), ("B", "重さの抜け", "いつもの 45%以下" if False else "半分以上 軽くなる", tw)]
+    chip(img, t, "3", "脱線した6通りの共通点"); a, s = pop(t - SY["load_mu"]); wR = pts("load", "wR", i); tw = t - SY["load_w"]; th = t - SY["load_half"]
+    k = [("A", "高い摩擦", "摩擦係数 0.6以上", t - SY["load_mu"]), ("B", "重さの抜け", "半分以上 軽くなる", tw)]
     for j, (n, h, d, tt) in enumerate(k):
         al, sc = pop(tt); x = 284 + j * 512; put(img, rrect(488, 150, 22, INK if j == 0 or th < 0 else (96, 16, 16), .86, 4, YEL if tt < 1.2 else (90, 94, 102)), x, 376, al, sc); put(img, text("{" + h + "}", 60, "zen"), x, 352, al, sc); put(img, text(d, 35, "noto", (226, 229, 234)), x, 414, al)
     if tw > 0:
-        al = smooth(tw / .3); q = smooth(th / .7); f = 1 - .6 * q
-        for w, g, c in ((wL, 1.0, WHITE), (wR, f, RED if q > .3 else WHITE)): x = w[2][0]; yb = w[2][1] - 14; Ln = 178 * g; arrow(img, (x, yb - Ln * al), (x, yb), c, 40, 58, 5); put(img, text(f"{100 * g:.0f}%", 84, "num", c, 8, (0, 0, 0), 4), x + (112 if x < 540 else -118), yb - 62, al)
-    note(img, "輪重(車輪にかかる重さ)が60%減ったとき。浮き方は計算値 / 台車は省略")
+        al = smooth(tw / .3); q = smooth(th / .7); g = 1 - .6 * q; c = RED if q > .3 else WHITE; x = wR[2][0]; yb = wR[2][1] - 6; Ln = 176 * g; arrow(img, (x, yb - Ln * al), (x, yb), c, 62 * min(1, Ln * .8 / 92), 92, 6); put(img, text(f"{100 * g:.0f}%", 118 if q < 1 else 132, "num", c, 10, (0, 0, 0), 5), x + 190, yb - 92, al); put(img, text("車輪にかかる重さ", 34, "noto", (232, 234, 238), 5, (0, 0, 0), 3), x + 196, yb - 10, al)
+    note(img, "6通りとも、ポイントの折れ角は最大(20mrad)の条件 / 車輪以外は省略\n2008年の事故の報告書も、この2つが「関与した可能性」を指摘", 1520)
 
 
 CY = 176 + HB + PC + 6                                   # 下段の映像が始まる高さ
 
 
 def climb(img, t, i, T):
-    y = 176; z = y + HB; L = ev("cutC", "lift", i); s_ = ev("cutC", "s", i); over = t - SY["climb_over"] - .30; cv2.rectangle(img, (0, y), (W, z - 1), (26, 28, 34), -1); put(img, rrect(12, HB, 2, RED), 0, y + HB / 2, 1, 1, "l"); put(img, text("{全部}重ねた", 60, "zen", align="l"), 30, y + HB / 2 - 2, 1, 1, "l"); put(img, text("摩擦0.6×重さ60%減×幅+2.5mm", 36, "noto", (222, 226, 232)), 1050, y + HB / 2, 1, 1, "r")
+    y = 176; z = y + HB; L = ev("cutC", "lift", i); L = L if L < -3 else max((ev("cutC", "lift") or [0])[:i + 1] or [0]); s_ = ev("cutC", "s", i); over = t - SY["climb_over"] - .30; cv2.rectangle(img, (0, y), (W, z - 1), (26, 28, 34), -1); put(img, rrect(12, HB, 2, RED), 0, y + HB / 2, 1, 1, "l"); put(img, text("{全部}重ねた", 60, "zen", align="l"), 30, y + HB / 2 - 2, 1, 1, "l"); put(img, text("摩擦0.6×重さ60%減×幅+2.5mm", 36, "noto", (222, 226, 232)), 1050, y + HB / 2, 1, 1, "r")
     img[z:z + PC] = frame("cutC", i, W, PC); cv2.rectangle(img, (0, z + PC), (W, z + PC + 5), (240, 240, 240), -1); fell = L < -3
     put(img, text("車輪の浮き", 36, "noto", (222, 226, 232), 5, (0, 0, 0), 3), 1044, z + 46, 1, 1, "r"); put(img, text("落下" if fell else f"{max(0, L):.0f}mm", 112, "zen" if fell else "num", RED if L > 20 or fell else YEL if L > 1 else WHITE, 8, (0, 0, 0), 4), 1048, z + 134, 1, 1, "r")
     if s_ > 0: put(img, text(f"ポイントから {s_:.1f}m", 38, "noto", WHITE, 6, (0, 0, 0), 3), 1044, z + 222, 1, 1, "r")
-    if L > 24.5 and not fell: put(img, text("レールの上に乗った", 44, "zen", YEL, 8, (0, 0, 0), 4), 1044, z + 420, 1, 1, "r")
+    if L >= 26 and not fell: Z, Q = ev("cutC", "lift"), ev("cutC", "s"); k = next(j for j, v in enumerate(Z) if v >= 26); on = Q[k - 1] + (Q[k] - Q[k - 1]) * (26 - Z[k - 1]) / (Z[k] - Z[k - 1]); al, sc = pop((i - k) / 30); put(img, text(f"{{{on:.1f}m}}でレールの上へ", 46, "zen", WHITE, 8, (0, 0, 0), 4), 1044, z + 424, al, sc, "r")
     stamp(img, over, "脱線", 330, 900, 230); note(img, "車輪の浮きと位置は計算値。落ちた後の動きは推定 / スロー再生")
 
 
@@ -240,7 +239,7 @@ def mark(img, t, i, T):
         p = pts("mark", f"m{k}", i); 
         if 0 < p[0][1] < 1330: line(img, p[0], p[1], WHITE, 5); put(img, text(f"{k}m", 46, "num", WHITE, 7, (0, 0, 0), 3), p[1][0] - 52, p[1][1] - 4, a)
     b = smooth((t - .1) / .4); n = max(2, int(b * len(B))); poly(img, B[:n], YEL, 26, 4); label(img, "計算 1.4〜2.7m", B[6], (B[6][0] + 250 if B[6][0] < 620 else 800, B[6][1] - 150), 54, b, YEL, 1, lc=YEL, fn="zen"); al, s = pop(t - .45)
-    if al > 0: dot(img, r, 20 * s, RED, 6, WHITE); label(img, "実際の跡 約1m", r, (r[0] + 330 if r[0] < 520 else r[0] + 250, r[1] + 60), 60, al, RED, s, lc=RED, fn="zen")
+    if al > 0: dot(img, r, 20 * s, RED, 6, WHITE); label(img, "実際の跡 約1m", r, (min(r[0] + 260, 836), r[1] + 78), 56, al, RED, s, lc=RED, fn="zen")
     note(img, "ポイント先端からの距離。計算=フランジの先がレールの上に乗った位置(6通り)")
 
 

@@ -104,7 +104,8 @@ def label(img, t, p, at, size=44, a=1.0, col=WHITE, s=1.0, box=True, lead=True, 
     """引き出し線つきの札。p=指す点, at=札の中心。"""
     if a <= 0: return
     S = text(t, size, fn, col, 0 if box else 7, shadow=0 if box else 6); h, w = S.shape[:2]
-    if lead and a > .5: line(img, p, at, lc, 4, 2); dot(img, p, 9, lc)
+    if lead and a > .5:                                    # 引き出し線は札の縁から出す
+        dx, dy = p[0] - at[0], p[1] - at[1]; k = min(1.0, (w + 22) / 2 / max(abs(dx), 1e-6), (h + 2) / 2 / max(abs(dy), 1e-6)); line(img, p, (at[0] + dx * k, at[1] + dy * k), lc, 4, 2); dot(img, p, 9, lc)
     if box: put(img, rrect(w + 22, h + 2, 14, INK, .82), *at, a, s)
     put(img, S, at[0], at[1], a, s)
 

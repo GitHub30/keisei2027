@@ -8,7 +8,7 @@ import kit_train as T, kit_track as K
 FPS = 30; TJ = os.path.join(HERE, "..", "edit", "timing.json")
 DUR = dict(h1=2.7, h2=4.9, city=6.2, scar=5.2, flange=3.9, gauge=7.2, lathe=4.6, fresh=3.6, y2008=4.6, cutA=4.0, cutB=3.0, cutC=5.6, load=5.0, climb=5.6, end=7.0)
 _tj = json.load(open(TJ)) if os.path.exists(TJ) else {}; DUR.update(_tj.get("shots", {})); SY = _tj.get("sync", {})
-STEP = dict(mark=4, h1=1, h2=2, city=2, scar=3, flange=2, gauge=2, lathe=1, fresh=2, y2008=2, cutA=2, cutB=2, cutC=2, load=2, climb=2, end=3)
+STEP = dict(h1=1, h2=2, city=3, scar=4, mark=5, flange=3, gauge=3, load=4, lathe=2, fresh=3, y2008=3, cutA=2, cutB=2, cutC=2, climb=2, end=3)
 YG = -(K.G / 2)                                          # 右レールの軌間線 (直線部)
 gy = lambda s: float(K.off(s)) + YG                      # 右レール軌間側の y
 LAB = {}                                                 # ラベル名 -> 関数(frame) -> 3D点
@@ -69,7 +69,7 @@ BASE = simdata("base")
 
 # ------------------------------------------------------------------ 1a: 1・2両目が通過 (固定カメラ)
 def h1(a, N):
-    X = tunnel(a, tread="tread_used", s0=-12, s1=6, exposure=-.15); v = 8.33; s0 = -2.0
+    X = tunnel(a, tread="tread_used", s0=-12, s1=6, exposure=-.35); v = 8.33; s0 = -2.0
     bg = [("a", 0), ("b", -6.), ("c", -18.), ("d", -24.)]; [X.add_bogie(n, True) for n, _ in bg]; [X.add_car(f"k{i}") for i in range(3)]
     for f in range(-1, N + 2):
         S = s0 + v * f / FPS
@@ -165,7 +165,7 @@ def flange(a, N):
     for f in range(-1, N + 2):
         S = -8.0 + 2.6 * f / N; zf, rl = B.pose(S, TR, D, frame=f); T.pose_car(X.cars["c3"], S - 1.05 + 6, TR, frame=f); t = smooth(f / N); follow([(c, (.95 - .22 * t, .155 - .025 * t, .070 - .012 * t), (.03, -.004, .052 - .030 * t))], S, f); follow([(L[0], (1.3, .95, .8), (0, 0, .1)), (L[1], (-.7, .9, .35), (0, .03, 0)), (L[2], (1.2, -.9, .5), (0, -.05, .1))], S, f)
         c.data.dof.focus_distance = .88 - .22 * t; c.data.dof.keyframe_insert("focus_distance", frame=f)
-    Sf = lambda f: -8.0 + 2.6 * f / N; LAB.update(h=lambda f: [(Sf(f), gy(Sf(f)) + .020, .0), (Sf(f), gy(Sf(f)) + .020, -.028)], fl=lambda f: [(Sf(f) + .10, gy(Sf(f)) + .012, -.010)], rail=lambda f: [(Sf(f) + .42, gy(Sf(f) + .42) - .03, 0)])
+    Sf = lambda f: -8.0 + 2.6 * f / N; LAB.update(h=lambda f: [(Sf(f), gy(Sf(f)) + .020, .0), (Sf(f), gy(Sf(f)) + .020, -.028)], fl=lambda f: [(Sf(f) + .10, gy(Sf(f)) + .012, -.010)], rail=lambda f: [(Sf(f) + .20, gy(Sf(f) + .20) - .03, 0)])
 
 
 # ------------------------------------------------------------------ 5: 線路の幅 / 9: 重さの抜け (輪軸を正面から)
@@ -173,7 +173,10 @@ def gauge(a, N, load=False):
     X = tunnel(a, s0=-13, s1=1, branch=False, plain0=-24., exposure=-.35, motion=load); S = -6.0; b0 = float(K.off(S)); ws = inst(X.src["ws"], "W"); bx = inst(X.src["box"], "Bx"); rr = X.rails[0]; dl = (.0095 / 2, .082)
     c = camera((S + 4.4, b0, .62), (S, b0, .37), 36, fstop=9, focus=4.2); D = simdata("all"); T_ = N / FPS; tm = SY.get('gauge_mm', 2.4) / T_; t0 = SY.get('gauge_de', 3.6) / T_ + .03; t1 = SY.get('gauge_cm', 5.4) / T_ + .01; lw = SY.get('load_half', 4.6) / T_
     for f in range(-1, N + 2):
-        t = f / N; aim(c, (S + 4.4 - .35 * smooth(t), b0 + .25 - .25 * smooth(t), .50 - .06 * t), (S, b0, .24)); c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_quaternion", frame=f)
+        t = f / N; v_ = smooth(t)
+        if load: aim(c, (S + 2.46 - .14 * v_, b0 - .20 - .10 * v_, .37 - .08 * v_), (S, b0 - .635, .472)); c.data.dof.focus_distance = 2.42 - .13 * v_; c.data.dof.keyframe_insert("focus_distance", frame=f)
+        else: aim(c, (S + 4.4 - .35 * v_, b0 + .25 - .25 * v_, .50 - .06 * t), (S, b0, .24))
+        c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_quaternion", frame=f)
         if not load:
             w = .0095 * smooth((t - tm + .02) / .08) + (.088 - .0095) * smooth((t - t0) / (t1 - t0)); rr.location.y = -w; rr.keyframe_insert("location", frame=f)
             fall = np.clip((t - t1 + .012) / .055, 0, 1) ** 2; bounce = .012 * abs(math.sin((t - t1 - .043) * 60)) * math.exp(-(t - t1) * 28) if t > t1 + .043 else 0; dz = -.136 * fall + bounce; y = -.012 * smooth((t - .3) / .2)
@@ -182,6 +185,7 @@ def gauge(a, N, load=False):
             u = smooth((t - lw - .02) / (.96 - lw)); zo = .0285 * u; zi = 0.; y = -.0075 - .012 * u; ws.rotation_euler = (-math.atan2(zo, 1.49), .35 + t * .9, -.010 * u)
         ws.location = (S, b0 + y, T.R0 + (zo + zi) / 2); bx.location = ws.location; bx.rotation_euler = (ws.rotation_euler[0], 0, ws.rotation_euler[2])
         for o in (ws, bx): o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+    if load: c.data.lens = 34; c.data.dof.aperture_fstop = 7
     area((S + 3.2, b0 - 1.7, 1.7), (S, b0, .3), .9, 230, (1, .92, .82)); area((S + 3.0, b0 + 1.9, 1.3), (S, b0, .3), .9, 170, (.78, .89, 1)); area((S - 2.2, b0, 1.9), (S, b0, .5), 1.4, 260, (.75, .88, 1)); area((S + 1.4, b0, .9), (S + .3, b0, 0), .9, 40)
     G2 = K.G / 2; EV.update(t0=t0, t1=t1, tm=tm, lw=lw, W=[.0095, .088])
     def lift(f):
@@ -204,10 +208,10 @@ def lathe(a, N, fresh=False):
     c = camera((1, 0, 0), (0, 0, 0), 60, fstop=7, focus=.8)
     for f in range(0, N + 1):
         t = smooth(f / N)
-        if fresh: val.outputs[0].default_value = .0; val.outputs[0].keyframe_insert("default_value", frame=f); tool.location = (3, 0, -3); tool.keyframe_insert("location", frame=f); p = (.615 - .02 * t, -.845 + .045 * t, .115 - .05 * t); q = (.424, -.752 + .012 * t, .030 - .01 * t)
+        if fresh: val.outputs[0].default_value = .0; val.outputs[0].keyframe_insert("default_value", frame=f); tool.location = (3, 0, -3); tool.keyframe_insert("location", frame=f); p = (.735 - .050 * t, -1.015 + .085 * t, .165 - .055 * t); q = (.412, -.728 + .004 * t, .018)
         else: p = (.98 - .10 * t, -1.18 + .10 * t, .30 - .06 * t); q = (.43, -.752, -.045)
         aim(c, p, q); c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_quaternion", frame=f); c.data.dof.focus_distance = (Vector(p) - Vector(q)).length * .97; c.data.dof.keyframe_insert("focus_distance", frame=f)
-    if fresh: area((.60, -1.12, .10), (.43, -.75, .02), .12, 5.0, (1, .95, .88)); area((.62, -.42, .20), (.43, -.75, .02), .10, 3.2, (.72, .86, 1)); area((.80, -.76, .55), (.43, -.75, .05), .20, 2.0)
+    if fresh: area((.52, -1.20, -.02), (.43, -.75, .0), .10, 5.5, (1, .94, .86)); area((.56, -.34, .06), (.43, -.72, .02), .10, 5.0, (.72, .86, 1)); area((1.0, -.62, -.35), (.42, -.72, .0), .12, 1.6, (1, .95, .9))
     else: area((1.1, -.2, .9), (.42, -.75, 0), .35, 42, (1, .95, .88)); area((.9, -1.7, .1), (.42, -.75, 0), .5, 30, (.75, .87, 1)); area((.55, -.75, 1.2), (.40, -.75, .1), .25, 18)
     if not fresh:
         ev = []; r = np.random.default_rng(3)
@@ -232,7 +236,7 @@ def y2008(a, N):
 
 
 # ------------------------------------------------------------------ 8: 断面カットモデル (幅だけ / 摩擦だけ / 重なったとき)
-def cut_(a, N, case, S0, S1, widen, width=.205, cz=.004, hold=0.0, chase=False):
+def cut_(a, N, case, S0, S1, widen, width=.205, cz=.004, hold=0.0, chase=False, dx=0.0):
     """進行方向の正面から見た車輪とレールの断面。位置はシミュレーションの値そのまま (ヨーは省略)。"""
     from mathutils.geometry import tessellate_polygon
     sc = setup(a.w, a.h, a.spp, bounces=3, exposure=.05, world=(.010, .012, .016)); MT = T.mats(); D = simdata(case)
@@ -248,7 +252,7 @@ def cut_(a, N, case, S0, S1, widen, width=.205, cz=.004, hold=0.0, chase=False):
         if np.hypot(*(full[i] - full[keep[-1]])) > 2e-5: keep.append(i)
     full = full[keep]; b.lathe(np.c_[full[:, 0], -(.680 + full[:, 1])], steel, 160, "y", closed=True, a0=math.pi, a1=2 * math.pi); cap(b, [(-(.680 + q), -r) for r, q in full], cw); wh = b.obj("cutwheel", 35, fix=False)
     sec = K.rail_section(16); P = [(-u, z) for u, z in sec[:, :2]]; b = MB(); n_ = len(P); X_ = [-.9, 0.]; V = [(x, y, z) for x in X_ for y, z in P]; b.add(V, np.array([[i, (i + 1) % n_, n_ + (i + 1) % n_, n_ + i] for i in range(n_)]), steel); cap(b, P, cr); rl_ = b.obj("cutrail", 35, fix=False)
-    gl = lambda s: -(K.G / 2 + float(K.gw(s, widen)) / 2); y0 = -(K.G / 2 + .0025); c = camera((1.15, y0 + .07, .085), (0, y0 - .012, cz), 50, fstop=11, focus=1.15); c.data.sensor_fit = "HORIZONTAL"; c.data.sensor_width = 36; dist = (Vector((1.15, y0 + .07, .085)) - Vector((0, y0 - .012, cz))).length; c.data.lens = 36 * dist / width
+    gl = lambda s: -(K.G / 2 + float(K.gw(s, widen)) / 2); y0 = -(K.G / 2 + .0025); c = camera((1.15, y0 + .07 + dx, .085), (0, y0 - .012 + dx, cz), 50, fstop=11, focus=1.15); c.data.sensor_fit = "HORIZONTAL"; c.data.sensor_width = 36; dist = (Vector((1.15, y0 + .07, .085)) - Vector((0, y0 - .012, cz))).length; c.data.lens = 36 * dist / width
     def SS(f): u = np.clip(f / N / (1 - hold), 0, 1); return S0 + (S1 - S0) * u
     def state(s): i = D[0]; return [float(np.interp(s, i[:, 0], i[:, k])) for k in (1, 2, 3)]
     for f in range(-1, N + 2):
@@ -262,8 +266,8 @@ def cut_(a, N, case, S0, S1, widen, width=.205, cz=.004, hold=0.0, chase=False):
     EV.update(S0=S0, S1=S1, case=case, hold=hold, s=[round(float(SS(f)), 4) for f in range(N + 1)], lift=[round(state(SS(f))[1] * 1000, 3) for f in range(N + 1)], widen=widen); LAB.update(tip=lambda f: [tip(f)], top=lambda f: [(0, gl(SS(f)) - .012, 0)], ruler=lambda f: [(0, y0 + .052, z / 1000) for z in (-30, -20, -10, 0, 10, 20, 30, 40)])
 
 
-def cutA(a, N): cut_(a, N, "wide", -1.2, 3.6, 9.5)
-def cutB(a, N): cut_(a, N, "friction", -1.2, 3.0, 2.5)
+def cutA(a, N): cut_(a, N, "wide", -1.2, 3.6, 9.5, dx=.013)
+def cutB(a, N): cut_(a, N, "friction", -1.2, 3.0, 2.5, dx=.013)
 def cutC(a, N): cut_(a, N, "all", -.9, climb_end(N), 2.5, width=.225, cz=.012, chase=True)
 
 
