@@ -200,16 +200,22 @@ def map2(img, t, i, T):
 HB, PH, PC = 92, 440, 480                                 # 見出し帯・断面パネルの高さ
 
 
+def tags(img, shot, k, y0, h, a=1.0, dx=-270, dy=-262):
+    """断面の図に「車輪」「レール」の名前を直接のせる (動きに追従)。"""
+    p, q = pts(shot, "tip", k, 0, y0, W, h)[0], pts(shot, "top", k, 0, y0, W, h)[0]; a *= smooth((p[1] + dy - y0 - 20) / 20)
+    put(img, text("車輪", 46, "zen", WHITE, 7, (40, 22, 4), 2), p[0] + dx, p[1] + dy, a); put(img, text("レール", 42, "zen", WHITE, 7, (20, 26, 34), 2), q[0] - 100, q[1] + 104, a)
+
+
 def split(img, t, i, T):
     img[:] = (10, 11, 14); tb = t - SY["cutB0"]; ib = int(round(tb * 30))
     def panel(y, shot, k, head, sub, ok_t, tt):
-        img[y + HB:y + HB + PH] = frame(shot, k, W, PH); v = ev(shot, "lift", k); a = smooth(tt / .2); cv2.rectangle(img, (0, y), (W, y + HB - 1), (26, 28, 34), -1); put(img, rrect(12, HB, 2, YEL), 0, y + HB / 2, a, 1, "l"); put(img, text(head, 60, "zen", align="l"), 30, y + HB / 2 - 2, a, 1, "l"); put(img, text(sub, 36, "noto", (222, 226, 232)), 1050, y + HB / 2, a, 1, "r")
+        img[y + HB:y + HB + PH] = frame(shot, k, W, PH); v = ev(shot, "lift", k); a = smooth(tt / .2); tags(img, shot, k, y + HB, PH); cv2.rectangle(img, (0, y), (W, y + HB - 1), (26, 28, 34), -1); put(img, rrect(12, HB, 2, YEL), 0, y + HB / 2, a, 1, "l"); put(img, text(head, 60, "zen", align="l"), 30, y + HB / 2 - 2, a, 1, "l"); put(img, text(sub, 36, "noto", (222, 226, 232)), 1050, y + HB / 2, a, 1, "r")
         z = y + HB; put(img, text("車輪の浮き", 36, "noto", (222, 226, 232), 5, (0, 0, 0), 3), 1044, z + 46, a, 1, "r"); put(img, text(f"{max(0, v):.1f}mm", 104, "num", YEL if v > .5 else WHITE, 8, (0, 0, 0), 4), 1048, z + 130, a, 1, "r"); al, s = pop(ok_t)
         if al > 0: S = text("脱線しない" if shot == "cutA" else "戻った", 48, "zen", WHITE, 0); w = S.shape[1] + 84; put(img, rrect(w, 78, 39, (18, 120, 62), .96), 1048 - w / 2, z + 262, al, s); tick(img, 1048 - w + 40, z + 262, 23, al); put(img, S, 1048 - w / 2 + 28, z + 260, al, s)
     panel(196, "cutA", i, "{幅だけ}広げた", "報道の最大値 +9.5mm", t - SY["cutA_ok"] - .1, t); y2 = 196 + HB + PH + 10
     if tb >= 0: panel(y2, "cutB", ib, "{摩擦だけ}上げた", "摩擦係数 0.3 → 0.6", t - SY["cutB_ret"] - .1, tb)
     else: panel(y2, "cutB", 0, "{摩擦だけ}上げた", "摩擦係数 0.3 → 0.6", -1, 1); img[y2:y2 + HB + PH] = (img[y2:y2 + HB + PH] * (.30 + .70 * smooth((tb + .15) / .15))).astype(np.uint8)
-    note(img, "断面を正面から見たところ。オレンジ=車輪 青=レール / 動きは計算値そのまま")
+    note(img, "車輪とレールを切って正面から見たところ / 動きは計算値そのまま")
 
 
 def load(img, t, i, T):
@@ -227,7 +233,7 @@ CY = 176 + HB + PC + 6                                   # 下段の映像が始
 
 def climb(img, t, i, T):
     y = 176; z = y + HB; L = ev("cutC", "lift", i); L = L if L < -3 else max((ev("cutC", "lift") or [0])[:i + 1] or [0]); s_ = ev("cutC", "s", i); over = t - SY["climb_over"] - .30; cv2.rectangle(img, (0, y), (W, z - 1), (26, 28, 34), -1); put(img, rrect(12, HB, 2, RED), 0, y + HB / 2, 1, 1, "l"); put(img, text("{全部}重ねた", 60, "zen", align="l"), 30, y + HB / 2 - 2, 1, 1, "l"); put(img, text("摩擦0.6×重さ60%減×幅+2.5mm", 36, "noto", (222, 226, 232)), 1050, y + HB / 2, 1, 1, "r")
-    img[z:z + PC] = frame("cutC", i, W, PC); cv2.rectangle(img, (0, z + PC), (W, z + PC + 5), (240, 240, 240), -1); fell = L < -3
+    img[z:z + PC] = frame("cutC", i, W, PC); fell = L < -3; tags(img, "cutC", i, z, PC, smooth(t / .2) * (1 - smooth((over + .1) / .15)), -150, -214); cv2.rectangle(img, (0, z + PC), (W, z + PC + 5), (240, 240, 240), -1)
     put(img, text("車輪の浮き", 36, "noto", (222, 226, 232), 5, (0, 0, 0), 3), 1044, z + 46, 1, 1, "r"); put(img, text("落下" if fell else f"{max(0, L):.0f}mm", 112, "zen" if fell else "num", RED if L > 20 or fell else YEL if L > 1 else WHITE, 8, (0, 0, 0), 4), 1048, z + 134, 1, 1, "r")
     if s_ > 0: put(img, text(f"ポイントから {s_:.1f}m", 38, "noto", WHITE, 6, (0, 0, 0), 3), 1044, z + 222, 1, 1, "r")
     if L >= 26 and not fell: Z, Q = ev("cutC", "lift"), ev("cutC", "s"); k = next(j for j, v in enumerate(Z) if v >= 26); on = Q[k - 1] + (Q[k] - Q[k - 1]) * (26 - Z[k - 1]) / (Z[k] - Z[k - 1]); al, sc = pop((i - k) / 30); put(img, text(f"{{{on:.1f}m}}でレールの上へ", 46, "zen", WHITE, 8, (0, 0, 0), 4), 1044, z + 424, al, sc, "r")
