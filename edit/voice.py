@@ -1,6 +1,6 @@
 """ナレーション候補の検査・選択・整音・時刻合わせ。
   python voice.py check <候補dir>                 … 全候補を音声認識して読みとピッチを表示 (asr.json に保存)
-  python voice.py build <候補dir> <出力dir>        … pick.json の候補を整音し、文字ごとの発話時刻 (align.json) を書き出す"""
+  python voice.py build <候補dir> <出力dir> [行ID ...]  … pick.json の候補を整音し、文字ごとの発話時刻 (align.json) を書き出す"""
 import sys, os, json, glob, subprocess, difflib, re, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); SR = 48000; SC = json.load(open(HERE + "/../tts/script.json"))["lines"]; TXT = {l["id"]: l["text"] for l in SC}
 
@@ -60,12 +60,13 @@ def tighten(x, gap_max, pause=None, head=.03, tail=.10):
     return out
 
 
-def build(d, o):
-    P = json.load(open(HERE + "/pick.json")); os.makedirs(o, exist_ok=True); m = model(); al = {}
+def build(d, o, *ids):
+    P = json.load(open(HERE + "/pick.json")); os.makedirs(o, exist_ok=True); m = model(); al = json.load(open(o + "/align.json")) if ids else {}
     for i, t in TXT.items():
+        if ids and i not in ids: continue
         c = P["pick"][i]; tp = P.get("tempo", {}).get(i, P["tempo_default"]); g = P.get("gap", {}).get(i, P["gap_default"]); x = tighten(rd(f"{d}/{c}.wav"), g, P.get("pause", {}).get(i))
         y = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={tp},highpass=f=90,equalizer=f=260:t=q:w=1.0:g=-1.5,equalizer=f=3400:t=q:w=1.1:g=2.0,equalizer=f=9500:t=q:w=.9:g=1.5,acompressor=threshold=-20dB:ratio=2.6:attack=6:release=90:makeup=1", "-f", "f32le", "-"], input=x.tobytes(), capture_output=True).stdout, np.float32).copy()
-        act = env(y); act = act[act > act.max() * .1]; y *= .125 / np.sqrt((act ** 2).mean()); pk = np.abs(y).max(); y = np.where(np.abs(y) > .7, np.sign(y) * (.7 + .28 * np.tanh((np.abs(y) - .7) / .28)), y); wr(f"{o}/{i}.wav", y)
+        act = env(y); act = act[act > act.max() * .1]; y *= .125 / np.sqrt((act ** 2).mean()); pk = np.abs(y).max(); y = np.where(np.abs(y) > .7, np.sign(y) * (.7 + .28 * np.tanh((np.abs(y) - .7) / .28)), y); y = np.pad(y, (0, max(0, round(P.get("min_len", {}).get(i, 0) * SR) - len(y)))); wr(f"{o}/{i}.wav", y)
         z = rd(f"{o}/{i}.wav", 16000); seg, _ = m.transcribe(z, language="ja", beam_size=3, word_timestamps=True); cs = []; 
         for s in seg:
             for w in s.words:

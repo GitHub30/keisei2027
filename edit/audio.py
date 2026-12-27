@@ -70,7 +70,7 @@ for off in (0, -6, -18, -24):
         if tm < d + .2: SFX.add(verb(clack(int(-off * 3 - ax)), .8, .25, 2500), tm, .52, -.15); SFX.add(bp(noise(.5 * SR), 90, 1400) * np.exp(-((np.arange(int(.5 * SR)) / SR - .25) / .09) ** 2), tm - .25, .7)
 slowmo("h2", SY["h2_end"] + .25); slowmo("climb", SY["climb_over"] + .30)
 for n_, c in C.items():
-    if c["t0"] > 0: SFX.add(whoosh(.40), c["t0"] - .24, .30, R.uniform(-.4, .4))
+    if c["t0"] > 0: SFX.add(whoosh(.40), c["t0"] - (.36 if n_ == "y2008" else .24), .16 if n_ == "y2008" else .30, R.uniform(-.4, .4))   # y2008 は語頭の「に」にかぶらないよう早めに小さく
 S = lambda n, k: C[n]["t0"] + (SY[k] if isinstance(k, str) else k)
 c = C["city"]; d = c["t1"] - c["t0"]; wind = lp(bp(noise(d * SR), 120, 900, 1), 700) * (.7 + .3 * np.sin(2 * np.pi * tt(d) / 3.1)); SFX.add(wind[:int(d * SR)] * np.minimum(1, tt(d) / .4) * np.minimum(1, (d - tt(d)) / .4), c["t0"], .55)
 for q, f in ((.25, 520), (.55, 600), (.95, 700)): SFX.add(verb(pop_(f), .6, .2), c["t0"] + q, .20)
@@ -81,7 +81,7 @@ for k in range(24): SFX.add(tock(700 + 26 * k, .05), a + d * k / 24, .13)
 b_fall = b; HIT.add(verb(boom(1.2, 105, 40), 1.2, .2, 1500), b + .10, .58); HIT.add(verb(clang(1.2, 230, 9), 1.4, .3), b + .10, .20); HIT.add(crunch(.5, 160, 8), b + .11, .26)
 c = C["lathe"]; d = c["t1"] - c["t0"]; t = tt(d); cut = bp(noise(len(t)), 2200, 6800, 1) * (.75 + .25 * np.sin(2 * np.pi * 9 * t)) + sum(np.sin(2 * np.pi * f * t + f) for f in (1890, 2760)) * .035; mot = sum(np.sin(2 * np.pi * 59 * k * t) / k for k in (1, 2, 3, 5)) * .30; e = np.minimum(1, t / .1) * np.minimum(1, (d - t) / .25); SFX.add(verb((cut * .42 + mot * .5) * e, .9, .2), c["t0"], .34)
 SFX.add(verb(pop_(520), .6, .2), c["t0"] + 1.35, .24); SFX.add(verb(pop_(620), .6, .2), c["t0"] + 2.3, .18); c = C["fresh"]; t = tt(1.1); SFX.add(np.sin(2 * np.pi * np.cumsum(240 + 330 * (t / 1.1) ** 1.3) / SR) * np.minimum(1, t / .05) * np.minimum(1, (1.1 - t) / .1), c["t0"] + .5, .085); SFX.add(verb(ding(740, .7), 1, .3), c["t0"] + 1.6, .12)
-c = C["y2008"]; d = c["t1"] - c["t0"]; SFX.add(rumble(d, 45, 420) * np.minimum(1, tt(d) / .1), c["t0"], .62); [SFX.add(clack(int(k * 9)), c["t0"] + k, .28) for k in (.5, 1.7, 2.9)]; HIT.add(boom(.9, 90, 40), c["t0"] + 1.35, .28)
+c = C["y2008"]; d = c["t1"] - c["t0"]; SFX.add(rumble(d, 45, 420) * np.clip((tt(d) - .25) / .5, .12, 1), c["t0"], .62); [SFX.add(clack(int(k * 9)), c["t0"] + k, .28) for k in (.95, 1.9, 2.9)]; HIT.add(boom(.9, 90, 40), c["t0"] + 1.35, .28)
 c = C["map"]; [SFX.add(tock(820 + 9 * k + 160 * (k % 3), .045), c["t0"] + .95 * (k / 44), .15, R.uniform(-.7, .7)) for k in range(44)]; SFX.add(verb(ding(1175, .8), 1, .3), c["t0"] + 1.0, .13)
 c = C["map2"]; q = S("map2", "six"); HIT.add(verb(boom(1.3, 100, 36), 1.3, .2, 1600), q, .44); [SFX.add(verb(pop_(360 + 70 * k), .6, .25), q + .05 * k, .30, -.5 + .2 * k) for k in range(6)]
 SFX.add(verb(ding(1047, .8), 1, .25), S("split", "cutA_ok") + .1, .15); SFX.add(verb(ding(1319, .8), 1, .25), S("split", "cutB_ret") + .1, .15); SFX.add(whoosh(.35), S("split", "cutB0") - .18, .28); t = tt(1.0); SFX.add(squeal(np.sin(np.pi * t) ** 2, 8), S("split", "cutB_up") - .35, .030)
