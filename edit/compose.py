@@ -176,7 +176,7 @@ def y2008(img, t, i, T):
     note(img, "出典: 運輸安全委員会 鉄道事故調査報告書 RA2008-02-1 / 映像はイメージ\n報告書は、重さの減少と摩擦の増加が「関与した可能性」を指摘", 1520)
 
 
-def grid(img, t, red=-1.0, a=1.0, x0=198, y0=536, s=47, sx=54):
+def grid(img, t, red=-1.0, a=1.0, x0=198, y0=520, s=46, sx=54):
     """225通りの結果。横=重さの抜け(5)×線路の広がり(3)、縦=摩擦(5)×折れ角(3)。"""
     U, M_, WD, K_ = [0, .15, .3, .45, .6], [.3, .4, .5, .6, .7], [0, 2.5, 9.5], [0, 10, 20]; put(img, rrect(984, 900, 28, INK, .72), 48, y0 + 392, a, 1, "l")
     for n, r in enumerate(MAP):
@@ -278,7 +278,10 @@ def compose(n):
         if hit is not None and lt >= hit: k = math.exp(-(lt - hit) * 6.5) * 22; r = np.random.default_rng(n); dx, dy = r.normal(size=2) * k; z += .0011 * k
         if z > 1.0005 or dx: M = np.array([[z, 0, W / 2 * (1 - z) + dx], [0, z, H / 2 * (1 - z) + dy]], np.float32); img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         img = grade(img, n)
-    FX[s](img, lt, i, T); tag(img, t); subtitle(img, t)
+    FX[s](img, lt, i, T)
+    if s in ("map", "map2", "split"):                      # 図だけの場面は止まって見えないよう、ゆっくり寄る
+        z = 1 + (.016 if s == "split" else .026) * lt / T; img = cv2.warpAffine(img, np.array([[z, 0, 540 * (1 - z)], [0, z, 760 * (1 - z)]], np.float32), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    tag(img, t); subtitle(img, t)
     if c["t0"] > 0 and lt < .10: img = np.clip(img.astype(np.float32) + 70 * (1 - lt / .10), 0, 255).astype(np.uint8)
     return img
 
