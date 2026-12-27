@@ -45,7 +45,7 @@ def chip(img, t, no, title, a=1.0, y=232, x=48):
     else: put(img, T, x + 26, y, al, 1, "l")
 
 
-def note(img, t, y=1512, a=.92, size=27, x=48): put(img, text(t, size, "notom", (225, 228, 232), 3, (0, 0, 0), 3, align="l", lh=1.35), x, y, a, 1, "l")
+def note(img, t, y=1512, a=.92, size=27, x=48): S = text(t, size, "notom", (225, 228, 232), 3, (0, 0, 0), 3, align="l", lh=1.35); put(img, S, x, y, a, min(1.0, 905 / S.shape[1]), "l")
 
 
 def readout(img, x, y, head, val, unit, col=WHITE, a=1.0, size=120, box=True):
@@ -75,7 +75,7 @@ def train(img, t, y, state, a=1.0, x0=90, w=900):
 def subtitle(img, t):
     for s in TJ["subs"]:
         if s["t0"] <= t < s["t1"]:
-            T = s["text"]; n = len([c for c in T if c not in "{}[]<>"]); sz = 92 if n <= 9 else 84 if n <= 11 else 76 if n <= 12 else 70; S = text(T, sz, "zen", WHITE, 13, (0, 0, 0), 5); k = min(1.0, 990 / S.shape[1]); a, sc = pop(t - s["t0"], .15); put(img, S, 532, SUBY, a, sc * k)
+            T = s["text"]; n = len([c for c in T if c not in "{}[]<>"]); sz = 92 if n <= 9 else 84 if n <= 11 else 76 if n <= 12 else 70; S = text(T, sz, "zen", WHITE, 13, (0, 0, 0), 5); k = min(1.0, 920 / S.shape[1]); a, sc = pop(t - s["t0"], .15); put(img, S, 500, SUBY, a, sc * k)   # 右端のボタン列 (x>950) を避ける
 
 
 def stamp(img, t, txt, x, y, size=190, rot=-7, col=RED):
@@ -130,7 +130,7 @@ def scar(img, t, i, T):
     chip(img, t, "", "手がかり"); tip = pts("scar", "tip", i)[0]; mk = pts("scar", "mark", i)[0]; D = pts("scar", "dim", i); a, s = pop(t - SY["scar_mark"])
     if a > 0: label(img, "車輪が乗り上げた跡", mk, (690, mk[1] - 250), 50, a, YEL, s, lc=YEL)
     a, s = pop(t - SY["scar_dim"] + 1.0)
-    if a > 0 and tip[1] < 1330: label(img, "ポイント(分岐器)", tip, (860, tip[1] - 96), 40, a, WHITE, s)
+    if a > 0 and tip[1] < 1330: label(img, "ポイント", tip, (812, tip[1] - 100), 46, a, WHITE, s)
     b = smooth((t - SY["scar_dim"]) / .5)
     if b > 0: n = max(2, int(2 + b * (len(D) - 2) + .5)); poly(img, D[:n], RED, 9); dot(img, D[0], 13, RED); dot(img, D[n - 1], 13, RED); m = D[len(D) // 2]; x = min(m[0] - 170, 700); put(img, text("1m", 128, "num", RED, 11, (255, 255, 255), 5), x + 22, m[1] + 8, b); put(img, text("約", 64, "zen", RED, 9, (255, 255, 255), 5), x - 78, m[1] + 24, b)
     note(img, "押上駅から約171mの地点(時事通信・TBSほかの報道)\nポイントの先端から1mと仮定。跡の形は計算をもとにした推定", 1520)
@@ -140,9 +140,9 @@ def flange(img, t, i, T):
     chip(img, t, "", "車輪を止めるもの"); p = pts("flange", "h", i); f = pts("flange", "fl", i)[0]; r = pts("flange", "rail", i)[0]; a = smooth((t - .15) / .25)
     if a > 0: label(img, "レール", r, (max(150, r[0] - 90), r[1] - 170), 46, a, WHITE)
     b = smooth((t - SY["flange_h"]) / .3)
-    if b > 0: x = 96; [line(img, (k[0], k[1]), (k[0] + x * b, k[1]), YEL, 4) for k in p]; dim(img, (p[0][0] + x * b, p[0][1]), (p[1][0] + x * b, p[1][1]), YEL, 8, 18); put(img, text("28mm", 96, "num", YEL, 9, (0, 0, 0), 5), min(p[0][0] + x + 158, 925), (p[0][1] + p[1][1]) / 2 - 4, b)
+    if b > 0: x = 96; [line(img, (k[0], k[1]), (k[0] + x * b, k[1]), YEL, 4) for k in p]; dim(img, (p[0][0] + x * b, p[0][1]), (p[1][0] + x * b, p[1][1]), YEL, 8, 18); put(img, text("28mm", 96, "num", YEL, 9, (0, 0, 0), 5), min(p[0][0] + x + 36, 836), min(p[0][1], p[1][1]) - 66, b)
     a, s = pop(t - SY["flange"])
-    if a > 0: label(img, "フランジ", f, (760, f[1] - 330), 74, a, YEL, s, lc=YEL, fn="zen")
+    if a > 0: label(img, "フランジ", f, (690, f[1] - 330), 74, a, YEL, s, lc=YEL, fn="zen")
 
 
 def gauge(img, t, i, T):
@@ -246,7 +246,7 @@ def mark(img, t, i, T):
         p = pts("mark", f"m{k}", i); 
         if 0 < p[0][1] < 1330: line(img, p[0], p[1], WHITE, 5); put(img, text(f"{k}m", 46, "num", WHITE, 7, (0, 0, 0), 3), p[1][0] - 52, p[1][1] - 4, a)
     b = smooth((t - .1) / .4); n = max(2, int(b * len(B))); poly(img, B[:n], YEL, 26, 4); label(img, "計算 1.4〜2.7m", B[6], (B[6][0] + 250 if B[6][0] < 620 else 800, B[6][1] - 150), 54, b, YEL, 1, lc=YEL, fn="zen"); al, s = pop(t - .45)
-    if al > 0: dot(img, r, 20 * s, RED, 6, WHITE); label(img, "実際の跡 約1m", r, (min(r[0] + 260, 836), r[1] + 78), 56, al, RED, s, lc=RED, fn="zen")
+    if al > 0: dot(img, r, 20 * s, RED, 6, WHITE); label(img, "実際の跡 約1m", r, (r[0] - 292, r[1] + 122), 56, al, RED, s, lc=RED, fn="zen")
     note(img, "ポイント先端からの距離。計算=フランジの先がレールの上に乗った位置(6通り)")
 
 
