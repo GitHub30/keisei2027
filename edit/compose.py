@@ -108,6 +108,7 @@ def h2(img, t, i, T):
         put(img, text("28", 46, "num", WHITE), x + 34, yy(28) - 30, m, 1, "l"); put(img, text("フランジ\nの高さ", 28, "noto", WHITE, lh=1.12), x + 40, yy(28) + 38, m, 1, "c")
         put(img, text("車輪の浮き", 34, "noto", WHITE), 133, 352, m); put(img, text(f"{max(0, lift):.0f}mm" if t < tc else "落下", 62, "num" if t < tc else "zen", RED if (v > 20 or t >= tc) else YEL), 133, 1236, m)
     stamp(img, t - tc, "脱線", 690, 560, 250)
+    if m > 0: note(img, "京成は国に「車輪がレールに乗り上がり脱線に至った可能性がある」と報告\n(朝日新聞 12月26日) / 動きはシミュレーションによる推定", 1520, .95 * m)
 
 
 def city(img, t, i, T):

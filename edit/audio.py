@@ -78,7 +78,7 @@ HIT.add(boom(1.0, 80, 38), S("city", "derail"), .34); SFX.add(verb(ding(880, .8)
 SFX.add(verb(tock(1200), .5, .2), S("flange", "flange_h"), .28); SFX.add(verb(ding(990, .8), 1, .3), S("flange", "flange"), .13); d = C["flange"]["t1"] - C["flange"]["t0"]; SFX.add(rumble(d, 40, 260), C["flange"]["t0"], .5)
 g = C["gauge"]; ge = json.load(open(f"{FR}/gauge/labels.json"))["ev"]; T_ = g["t1"] - g["t0"]; a, b = g["t0"] + ge["t0"] * T_, g["t0"] + ge["t1"] * T_; SFX.add(verb(tock(1300), .5, .2), S("gauge", "gauge_mm"), .3); d = b - a; t = tt(d); SFX.add(np.sin(2 * np.pi * np.cumsum(70 + 150 * (t / d) ** 1.4) / SR) * np.minimum(1, t / .2) * .5 + bp(noise(len(t)), 200, 900, 1) * .35 * (t / d), a, .20)
 for k in range(24): SFX.add(tock(700 + 26 * k, .05), a + d * k / 24, .13)
-HIT.add(verb(boom(1.2, 105, 40), 1.2, .2, 1500), b + .10, .58); HIT.add(verb(clang(1.2, 230, 9), 1.4, .3), b + .10, .20); HIT.add(crunch(.5, 160, 8), b + .11, .26)
+b_fall = b; HIT.add(verb(boom(1.2, 105, 40), 1.2, .2, 1500), b + .10, .58); HIT.add(verb(clang(1.2, 230, 9), 1.4, .3), b + .10, .20); HIT.add(crunch(.5, 160, 8), b + .11, .26)
 c = C["lathe"]; d = c["t1"] - c["t0"]; t = tt(d); cut = bp(noise(len(t)), 2200, 6800, 1) * (.75 + .25 * np.sin(2 * np.pi * 9 * t)) + sum(np.sin(2 * np.pi * f * t + f) for f in (1890, 2760)) * .035; mot = sum(np.sin(2 * np.pi * 59 * k * t) / k for k in (1, 2, 3, 5)) * .30; e = np.minimum(1, t / .1) * np.minimum(1, (d - t) / .25); SFX.add(verb((cut * .42 + mot * .5) * e, .9, .2), c["t0"], .34)
 SFX.add(verb(pop_(520), .6, .2), c["t0"] + 1.35, .24); SFX.add(verb(pop_(620), .6, .2), c["t0"] + 2.3, .18); c = C["fresh"]; t = tt(1.1); SFX.add(np.sin(2 * np.pi * np.cumsum(240 + 330 * (t / 1.1) ** 1.3) / SR) * np.minimum(1, t / .05) * np.minimum(1, (1.1 - t) / .1), c["t0"] + .5, .085); SFX.add(verb(ding(740, .7), 1, .3), c["t0"] + 1.6, .12)
 c = C["y2008"]; d = c["t1"] - c["t0"]; SFX.add(rumble(d, 45, 420) * np.minimum(1, tt(d) / .1), c["t0"], .62); [SFX.add(clack(int(k * 9)), c["t0"] + k, .28) for k in (.5, 1.7, 2.9)]; HIT.add(boom(.9, 90, 40), c["t0"] + 1.35, .28)
@@ -118,6 +118,9 @@ def envf(x, a=.012, r=.22):
     e = np.abs(x).max(1) if x.ndim == 2 else np.abs(x); h = 240; q = e[:len(e) // h * h].reshape(-1, h).max(1); y = np.zeros(len(q)); s = 0.0; ka, kr = np.exp(-h / SR / a), np.exp(-h / SR / r)
     for i, v in enumerate(q): s = v + (s - v) * (ka if v > s else kr); y[i] = s
     return np.interp(np.arange(len(e)), np.arange(len(q)) * h + h / 2, y)
+tm = np.arange(N) / SR; dip = np.ones(N)                      # 衝撃の直前は伴奏を抜いて「間」を作る
+for h, w in ((C["h2"]["t0"] + SY["h2_end"] + .25, .34), (C["climb"]["t0"] + SY["climb_over"] + .30, .34), (b_fall + .10, .26)): dip *= 1 - .92 * np.clip((tm - h + w) / .05, 0, 1) * np.clip((h + .30 - tm) / .30, 0, 1)
+BGM.b *= dip[:, None]
 ve = np.clip(envf(VO.b) / .16, 0, 1)[:, None]; hE = np.clip(envf(HIT.b, .002, .5) / .4, 0, 1)[:, None]; mix = VO.b * 1.18 + SFX.b * .74 * (1 - .66 * ve) + HIT.b * .95 * (1 - .35 * ve) + BGM.b * .92 * (1 - .60 * ve) * (1 - .45 * hE)
 n = int(TJ["total"] * SR); mix = mix[:n]; f = int(.04 * SR); mix[-f:] *= np.linspace(1, 0, f)[:, None]; mix = hp(mix.T, 28).T; pre = OUT + ".pre.wav"
 def save(p, x): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", p], input=x.astype(np.float32).tobytes(), check=True)
