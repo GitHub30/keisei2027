@@ -111,7 +111,7 @@ def label(img, t, p, at, size=44, a=1.0, col=WHITE, s=1.0, box=True, lead=True, 
 
 
 _v = None; _g = None
-def grade(img, seed=0, vig=.30, grain=2.2, con=1.05, sat=1.05):
+def grade(img, seed=0, vig=.30, grain=1.2, con=1.05, sat=1.05):
     """軽い仕上げ: コントラスト・彩度・周辺減光・粒子。"""
     global _v, _g
     h, w = img.shape[:2]

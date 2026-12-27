@@ -173,20 +173,20 @@ def fresh(img, t, i, T):
 
 def y2008(img, t, i, T):
     chip(img, t, "", "過去の例"); a, s = pop(t - .15); put(img, rrect(860, 190, 22, INK, .84), 110, 420, a, 1, "l"); put(img, text("2008年 JR尾久駅の構内", 58, "zen"), 540, 382, a); b, s2 = pop(t - 1.35); put(img, text("車輪を削って {3日後}に脱線", 58, "zen"), 540, 460, b, s2)
-    note(img, "出典: 運輸安全委員会 鉄道事故調査報告書 RA2008-2-I / 映像はイメージ\n報告書は、重さの減少と摩擦の増加が「関与した可能性」を指摘", 1520)
+    note(img, "出典: 運輸安全委員会 鉄道事故調査報告書 RA2008-02-1 / 映像はイメージ\n報告書は、重さの減少と摩擦の増加が「関与した可能性」を指摘", 1520)
 
 
-def grid(img, t, red=-1.0, a=1.0, x0=196, y0=536, s=47):
+def grid(img, t, red=-1.0, a=1.0, x0=198, y0=536, s=47, sx=54):
     """225通りの結果。横=重さの抜け(5)×線路の広がり(3)、縦=摩擦(5)×折れ角(3)。"""
     U, M_, WD, K_ = [0, .15, .3, .45, .6], [.3, .4, .5, .6, .7], [0, 2.5, 9.5], [0, 10, 20]; put(img, rrect(984, 900, 28, INK, .72), 48, y0 + 392, a, 1, "l")
     for n, r in enumerate(MAP):
-        c = U.index(r["unload"]) * 3 + WD.index(r["widen"]); q = M_.index(r["mu"]) * 3 + K_.index(r["kink"]); x = x0 + c * s + (c // 3) * 9; y = y0 + (14 - q) * s + ((14 - q) // 3) * 9; k = (c + (14 - q)) / 28; al = pop(t - k * .75, .16)
+        c = U.index(r["unload"]) * 3 + WD.index(r["widen"]); q = M_.index(r["mu"]) * 3 + K_.index(r["kink"]); x = x0 + c * sx + (c // 3) * 9; y = y0 + (14 - q) * s + ((14 - q) // 3) * 9; k = (c + (14 - q)) / 28; al = pop(t - k * .75, .16)
         if al[0] <= 0: continue
         if r["derail"] and red >= 0: z = pop(red - (c - 12 + (14 - q)) * .05, .25); R = 15 + 7 * z[0] * z[1]; rp = (red * 1.4) % 1; dot(img, (x, y), R, RED if z[0] > .3 else (150, 156, 166), 5, WHITE if z[0] > .3 else (8, 9, 11)); put(img, text("×", 34, "zen", WHITE), x, y - 1, z[0])
         else: dot(img, (x, y), 14 * al[1], (150, 156, 166) if red < 0 else (96, 101, 110), 0)
-    xe = x0 + 14 * s + 36; ye = y0 + 14 * s + 36; ax = smooth((t - .2) / .4) * a
+    xe = x0 + 14 * sx + 36; ye = y0 + 14 * s + 36; ax = smooth((t - .2) / .4) * a
     if ax > .5: arrow(img, (x0 - 20, ye + 40), (xe + 24, ye + 40), (235, 238, 242), 8, 26, 0); arrow(img, (x0 - 58, ye + 4), (x0 - 58, y0 - 34), (235, 238, 242), 8, 26, 0)
-    put(img, text("車輪にかかる重さの抜け 0 → 60%", 38, "noto"), (x0 + xe) / 2, ye + 84, ax); put(img, text("摩\n擦\n0.3\n↓\n0.7" if False else "摩\n擦", 38, "noto", lh=1.05), x0 - 104, (y0 + ye) / 2, ax); put(img, text("0.7", 32, "num", DIM), x0 - 104, y0, ax); put(img, text("0.3", 32, "num", DIM), x0 - 104, ye - 36, ax)
+    put(img, text("車輪にかかる重さの抜け 0 → 60%", 38, "noto"), (x0 + xe) / 2, ye + 84, ax); put(img, text("摩\n擦", 38, "noto", lh=1.05), x0 - 104, (y0 + ye) / 2, ax); put(img, text("0.7", 32, "num", DIM), x0 - 104, y0, ax); put(img, text("0.3", 32, "num", DIM), x0 - 104, ye - 36, ax)
 
 
 def map_(img, t, i, T):
