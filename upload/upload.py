@@ -28,7 +28,7 @@ def call(method, url, tok, body=None, head=None, raw=None):
 
 
 API = "https://www.googleapis.com/youtube/v3/"
-STATUS = dict(selfDeclaredMadeForKids=False, containsSyntheticMedia=True, embeddable=True, license="youtube")
+STATUS = dict(selfDeclaredMadeForKids=False, containsSyntheticMedia=True, embeddable=True, license="youtube", publicStatsViewable=True)
 
 
 def check(tok, vid):
