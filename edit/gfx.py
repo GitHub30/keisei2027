@@ -35,7 +35,12 @@ def text(t, size, fn="zen", col=WHITE, sw=0, sc=(0, 0, 0), shadow=0, lh=1.18, al
             for a, c in r:
                 for ch in (a if track else [a]): dr.text((x, y), ch, font=f, fill=(fill or (*c, 255)), stroke_width=stroke, stroke_fill=(fill or (*sc, 255))); x += f.getlength(ch) + (track if track else 0)
     if shadow: go(ds, 255, sw + 2); sh = sh.filter(ImageFilter.GaussianBlur(shadow))
-    if sw: go(d, None, sw)
+    if sw:                                                 # 縁取りの中に残る小さなすき間は縁の色で埋める (黒い点に見えるため)
+        go(d, None, sw); M = np.asarray(im).copy(); n, lb, st, _ = cv2.connectedComponentsWithStats((M[..., 3] < 200).astype(np.uint8), connectivity=4)
+        for k in range(1, n):
+            x, y, a, b, ar = st[k]
+            if x > 0 and y > 0 and x + a < w and y + b < h and ar < (size * .11) ** 2: M[cv2.dilate((lb == k).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0] = (*sc, 255)
+        im = Image.fromarray(M)
     im2 = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d2 = ImageDraw.Draw(im2); go(d2, None, 0); im = Image.alpha_composite(im, im2); A = np.asarray(im, np.float32) / 255; A = A.copy(); A[..., :3] *= A[..., 3:]
     if shadow: s = np.asarray(sh, np.float32)[..., None] / 255 * .75; A = np.concatenate([A[..., :3], A[..., 3:] + s * (1 - A[..., 3:])], -1)
     return A

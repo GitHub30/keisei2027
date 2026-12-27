@@ -224,7 +224,7 @@ def load(img, t, i, T):
     for j, (n, h, d, tt) in enumerate(k):
         al, sc = pop(tt); x = 284 + j * 512; put(img, rrect(488, 150, 22, INK if j == 0 or th < 0 else (96, 16, 16), .86, 4, YEL if tt < 1.2 else (90, 94, 102)), x, 376, al, sc); put(img, text("{" + h + "}", 60, "zen"), x, 352, al, sc); put(img, text(d, 35, "noto", (226, 229, 234)), x, 414, al)
     if tw > 0:
-        al = smooth(tw / .3); q = smooth(th / .7); g = 1 - .6 * q; c = RED if q > .3 else WHITE; x = wR[2][0]; yb = wR[2][1] - 6; Ln = 176 * g; arrow(img, (x, yb - Ln * al), (x, yb), c, 62 * min(1, Ln * .8 / 92), 92, 6); put(img, text(f"{100 * g:.0f}%", 118 if q < 1 else 132, "num", c, 10, (0, 0, 0), 5), x + 190, yb - 92, al); put(img, text("車輪にかかる重さ", 34, "noto", (232, 234, 238), 5, (0, 0, 0), 3), x + 196, yb - 10, al)
+        al = smooth(tw / .3); q = smooth(th / .7); g = 1 - .6 * q; c = RED if q > .3 else WHITE; x = wR[2][0]; yb = wR[2][1] - 6; Ln = 150 * g; arrow(img, (x, yb - Ln * al), (x, yb), c, 62 * min(1, Ln * .8 / 92), 92, 6); put(img, text(f"{100 * g:.0f}%", 118 if q < 1 else 132, "num", c, 10, (0, 0, 0), 5), x + 216, yb - 92, al); put(img, text("車輪にかかる重さ", 34, "noto", (232, 234, 238), 5, (0, 0, 0), 3), x + 222, yb - 10, al)
     note(img, "6通りとも、ポイントの折れ角は最大(20mrad)の条件 / 車輪以外は省略\n2008年の事故の報告書も、この2つが「関与した可能性」を指摘", 1520)
 
 
