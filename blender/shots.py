@@ -8,7 +8,7 @@ import kit_train as T, kit_track as K
 FPS = 30; TJ = os.path.join(HERE, "..", "edit", "timing.json")
 DUR = dict(h1=2.7, h2=4.9, city=6.2, scar=5.2, flange=3.9, gauge=7.2, lathe=4.6, fresh=3.6, y2008=4.6, cutA=4.0, cutB=3.0, cutC=5.6, load=5.0, climb=5.6, end=7.0)
 _tj = json.load(open(TJ)) if os.path.exists(TJ) else {}; DUR.update(_tj.get("shots", {})); SY = _tj.get("sync", {})
-STEP = dict(h1=1, h2=2, city=3, scar=4, mark=5, flange=3, gauge=3, load=4, lathe=2, fresh=3, y2008=3, cutA=2, cutB=2, cutC=2, climb=2, end=3)
+STEP = dict(h1=1, h2=2, city=3, scar=5, mark=6, flange=3, gauge=3, load=6, lathe=3, fresh=3, y2008=3, cutA=2, cutB=2, cutC=2, climb=2, end=3)
 YG = -(K.G / 2)                                          # 右レールの軌間線 (直線部)
 gy = lambda s: float(K.off(s)) + YG                      # 右レール軌間側の y
 LAB = {}                                                 # ラベル名 -> 関数(frame) -> 3D点
